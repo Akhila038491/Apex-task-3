@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Library Management System</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0; padding: 0;
+      background: #f5f5f5;
+      color: #333;
+    }
+    header {
+      background: #4a90e2;
+      color: white;
+      padding: 1rem;
+      text-align: center;
+    }
+    main {
+      padding: 1rem;
+      max-width: 1000px;
+      margin: auto;
+    }
+    h2 { margin-top: 1.5rem; }
+
+    /* Book List */
+    #books {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 1rem;
+    }
+    .book {
+      background: white;
+      padding: 1rem;
+      border-radius: 8px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+      transition: transform 0.2s;
+    }
+    .book:hover { transform: scale(1.03); }
+
+    /* Quiz */
+    #quiz { margin-top: 2rem; }
+    .question { margin: 1rem 0; }
+    button {
+      background: #4a90e2;
+      color: white;
+      border: none;
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+      cursor: pointer;
+      margin-top: 0.5rem;
+    }
+    button:hover { background: #357ab8; }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+      header { font-size: 1.2rem; }
+      .book { font-size: 0.9rem; }
+    }
+    @media (max-width: 480px) {
+      body { font-size: 14px; }
+      button { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>📚 Library Management System</h1>
+  </header>
+  <main>
+    <h2>Available Books (fetched from API)</h2>
+    <div id="books">Loading books...</div>
+
+    <h2>Library Quiz</h2>
+    <div id="quiz">
+      <div class="question">
+        <p>1. What does ISBN stand for?</p>
+        <button onclick="checkAnswer(1,'a')">a) International Standard Book Number</button><br>
+        <button onclick="checkAnswer(1,'b')">b) Internal Storage Binary Number</button>
+      </div>
+      <div class="question">
+        <p>2. Which language is primarily used for styling web pages?</p>
+        <button onclick="checkAnswer(2,'a')">a) CSS</button><br>
+        <button onclick="checkAnswer(2,'b')">b) JavaScript</button>
+      </div>
+    </div>
+    <p id="result" style="font-weight: bold;"></p>
+  </main>
+
+  <script>
+    // ✅ Task 3: Fetch Books from Open Library API
+    async function loadBooks() {
+      const url = "https://openlibrary.org/subjects/science.json?limit=6";
+      try {
+        const res = await fetch(url);
+        const data = await res.json();
+        const booksDiv = document.getElementById("books");
+        booksDiv.innerHTML = "";
+        data.works.forEach(book => {
+          const div = document.createElement("div");
+          div.className = "book";
+          div.innerHTML = `
+            <h3>${book.title}</h3>
+            <p>Author: ${book.authors ? book.authors[0].name : "Unknown"}</p>
+            <p>First Published: ${book.first_publish_year || "N/A"}</p>
+          `;
+          booksDiv.appendChild(div);
+        });
+      } catch (err) {
+        document.getElementById("books").innerText = "Failed to load books.";
+      }
+    }
+    loadBooks();
+
+    // ✅ Interactive Quiz Logic
+    const answers = {1: 'a', 2: 'a'};
+    let score = 0;
+    function checkAnswer(q, ans) {
+      if (answers[q] === ans) {
+        score++;
+        document.getElementById("result").innerText = "Correct! Your score: " + score;
+      } else {
+        document.getElementById("result").innerText = "Oops! Try again. Score: " + score;
+      }
+    }
+  </script>
+</body>
+</html>
